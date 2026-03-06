@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Management UI</title>
+  <script src="jquery-4.0.0.min.js"></script>
+ <style>
+    :root {
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --danger: #b91c1c;
+      --danger-hover: #991b1b;
+      --border: #d1d5db;
+      --overlay: rgba(15, 23, 42, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(140deg, #edf2f7, #f8fafc 55%, #ecfeff);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border-bottom: 1px solid #e5e7eb;
+      background: #f8fafc;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn-secondary {
+      background: #374151;
+    }
+
+    .btn-secondary:hover {
+      background: #1f2937;
+    }
+
+    .table-wrap {
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: #111827;
+      font-size: 14px;
+      background: #f9fafb;
+    }
+
+    td {
+      color: #374151;
+      font-size: 14px;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      border: 0;
+      border-radius: 6px;
+      padding: 7px 10px;
+      cursor: pointer;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .edit-btn { background: #2563eb; }
+    .edit-btn:hover { background: #1d4ed8; }
+
+    .delete-btn { background: #dc2626; }
+    .delete-btn:hover { background: #b91c1c; }
+
+    .empty-state {
+      color: var(--muted);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .message {
+      margin: 0 20px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .message.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .message.success {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal {
+      width: min(460px, 100%);
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.2);
+      overflow: hidden;
+      transform: translateY(8px);
+      opacity: 0;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .overlay.show .modal {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .modal-head {
+      padding: 16px;
+      border-bottom: 1px solid #e5e7eb;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .close-btn {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+      color: #6b7280;
+    }
+
+    .form {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .field input {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>User Data (jQuery CRUD)</h1>
+      <button id="openAddModal" class="btn btn-primary" type="button">Add New User</button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="userTableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none;">No users found. Click "Add New User".</div>
+    </div>
+  </div>
+
+  <div id="userModalOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Add New User</h2>
+        <button id="closeModal" class="close-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="userForm" class="form">
+        <input type="hidden" id="editIndex" value="" />
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" placeholder="Enter full name" required />
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="Enter email" required />
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" type="text" placeholder="Enter phone" required />
+        </div>
+
+        <div class="modal-actions">
+          <button id="cancelBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="saveBtn" class="btn btn-primary" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <script>
+$(document).ready(function(){
+
+let users = [
+ {name:"John", email:"john@mail.com", phone:"123"},
+ {name:"Anna", email:"anna@mail.com", phone:"456"}
+];
+
+renderUsers();
+
+
+// OPEN MODAL
+$("#openAddModal").click(function () {
+  $("#modalTitle").text("Add New User");
+  $("#editIndex").val("");
+  $("#userForm")[0].reset();
+  $("#userModalOverlay").addClass("show").fadeIn();
+});
+
+
+// CLOSE MODAL
+$("#closeModal, #cancelBtn").click(function () {
+  $("#userModalOverlay").fadeOut().removeClass("show");
+});
+
+
+// SAVE USER
+$("#userForm").submit(function(e){
+
+  e.preventDefault();
+
+  let name = $("#name").val();
+  let email = $("#email").val();
+  let phone = $("#phone").val();
+  let index = $("#editIndex").val();
+
+  let user = { name, email, phone };
+
+  if(index === ""){
+    users.push(user);
+  } else {
+    users[index] = user;
+  }
+
+  renderUsers();
+
+  $("#userModalOverlay").fadeOut();
+  $("#userForm")[0].reset();
+
+});
+
+
+// DELETE USER
+$(document).on("click",".delete-btn", function(){
+
+  let index = $(this).data("index");
+
+  users.splice(index,1);
+
+  renderUsers();
+
+});
+
+
+// EDIT USER
+$(document).on("click",".edit-btn", function(){
+
+  let index = $(this).data("index");
+  let user = users[index];
+
+  $("#name").val(user.name);
+  $("#email").val(user.email);
+  $("#phone").val(user.phone);
+
+  $("#editIndex").val(index);
+
+  $("#modalTitle").text("Edit User");
+
+  $("#userModalOverlay").addClass("show").fadeIn();
+
+});
+
+
+// RENDER TABLE
+function renderUsers(){
+
+  $("#userTableBody").empty();
+
+  if(users.length === 0){
+    $("#emptyState").show();
+    return;
+  }
+
+  $("#emptyState").hide();
+
+  users.forEach(function(user, index){
+
+    $("#userTableBody").append(`
+      <tr>
+        <td>${index + 1}</td>
+        <td>${user.name}</td>
+        <td>${user.email}</td>
+        <td>${user.phone}</td>
+        <td>
+          <div class="action-group">
+            <button class="small-btn edit-btn" data-index="${index}">Edit</button>
+            <button class="small-btn delete-btn" data-index="${index}">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `);
+
+  });
+
+}
+
+});  </script>
+</body>
+</html>
