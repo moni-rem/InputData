@@ -37,7 +37,7 @@
       display: flex;
       justify-content: center;
 
-      background: linear-gradient(-45deg, #5d3098, #f0ecc2, #aab2b8, #f4f9ff);
+      background: linear-gradient(-45deg, #d6f0ca, #e2e0ca, #cfe9fd, #ffffff);
       background-size: 400% 400%;
       animation: gradientBG 15s ease infinite;
       color: var(--text);
@@ -56,7 +56,7 @@
       padding: 30px;
 
       /* glass effect */
-      background: rgba(194, 191, 191, 0.08);
+      background: rgba(0, 0, 0, 0.08);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
 
@@ -68,17 +68,29 @@
       overflow: hidden;
     }
 
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 14px;
-      padding: 22px;
-      border-bottom: 1px solid #4a90ff;
-      background: linear-gradient(180deg, #86a5b9, #f4f9ff);
-      border-radius: 20px;
-      flex-wrap: wrap;
-    }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    padding: 22px;
+    flex-wrap: wrap;
+
+    /* soft glass */
+   /* background: linear-gradient(
+      135deg,
+      rgba(220, 221, 251, 0.65),
+      rgba(126, 144, 186, 0.65)
+    ); */
+    -webkit-backdrop-filter: blur(6px);
+
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 16px;
+
+    box-shadow: 0 8px 25px rgba(254, 254, 254, 0.08);
+
+    overflow: hidden;
+  }
 
     .header-copy {
       display: grid;
@@ -151,7 +163,7 @@
     th, td {
       padding: 14px 12px;
       border-bottom: 1px solid #edf2f8;
-      text-align: left;
+      text-align: center;
       vertical-align: middle;
     }
 
@@ -167,15 +179,26 @@
       color: #1e293b;
       font-size: 13px;
       text-transform: uppercase;
+      text-align: center;
       letter-spacing: 0.5px;
-      background: #f7faff;
-        border-top-left-radius: 10px;
+      background: #ffffff;
+      border-top-left-radius: 10px;
       border-top-right-radius: 10px;
+
+        /* glass effect */
+      background: rgba(60, 154, 162, 0.08);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.1);
+      overflow: hidden;
     }
 
     td {
       color: #334155;
       font-size: 14px;
+
     }
 
     .empty-state {
@@ -184,7 +207,16 @@
       padding: 28px;
       border: 1px dashed #ced9e9;
       border-radius: 0px;
-      background: #fbfdff;
+      background: #686969;
+      margin-top: 20px;
+       /* glass effect */
+      background: rgba(254, 252, 252, 0.08);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.2);
+      overflow: hidden;
     }
 
     .overlay {
@@ -433,7 +465,6 @@
             const emailExists = users.some((u, i) => u.email.toLowerCase() === email && String(i) !== index);
             if (emailExists) {
                 Swal.fire({
-                    // title: "That's so Sweet!",
                     text: "you stole someone Email.",
                     imageUrl: "https://i.pinimg.com/736x/8b/2b/c1/8b2bc152295cba8ebbc21743a815da7d.jpg",
                     imageWidth: 400,
@@ -446,7 +477,6 @@
             const TelExists = users.some((u, i) => u.phone.toLowerCase() === phone && String(i) !== index);
             if (TelExists) {
                  Swal.fire({
-                    // title: "That's so Sweet!",
                     text: "Change your Phone Number.",
                     imageUrl: "https://i.pinimg.com/1200x/f8/4a/ad/f84aadd31f136b00bd043b2165b3dc57.jpg",
                     imageWidth: 400,
@@ -486,14 +516,13 @@
           confirmButtonColor: "#3085d6",
           cancelButtonColor: "#d33",
           confirmButtonText: "Yes, delete it!"
+
         }).then((result) => {
            if(result.isConfirmed){
             if(selectedIndex === null) return;
-
             users.splice(selectedIndex,1);
             selectedIndex = null;
             renderusers();
-
              Swal.fire(
               "Deleted!",
               "User has been deleted.",
@@ -501,7 +530,6 @@
              );
            }
           });
-        
         });
 
         // edit user
@@ -541,7 +569,7 @@
                 </tr>
                 `);
             });
-        }
+        };
     });
   </script>
 </body>
